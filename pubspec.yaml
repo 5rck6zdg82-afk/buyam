@@ -1,0 +1,5 @@
+name: buyam_workspace
+description: Multi-vendor e-commerce ecosystem workspace
+publish_to: none
+environment:
+  sdk: ^3.4.0
