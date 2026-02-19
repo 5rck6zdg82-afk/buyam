@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() { return request.auth != null; }
+    function hasRole(role) {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    match /users/{userId} {
+      allow read, update: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if true;
+      allow write: if hasRole('admin') || (hasRole('vendor') && request.resource.data.ownerUserId == request.auth.uid);
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.status == 'approved' || hasRole('admin') || hasRole('vendor');
+      allow create, update, delete: if hasRole('vendor') || hasRole('admin');
+    }
+
+    match /orders/{orderId} {
+      allow read: if hasRole('admin') || (isSignedIn() && (
+        resource.data.customerId == request.auth.uid ||
+        request.auth.uid in resource.data.vendorIds ||
+        resource.data.riderId == request.auth.uid
+      ));
+      allow create: if hasRole('customer');
+      allow update: if hasRole('admin') || hasRole('vendor') || hasRole('rider');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+name: app_core
+description: Core domain and use cases
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: ^3.4.0
+dependencies:
+  equatable: ^2.0.5

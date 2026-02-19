@@ -1,0 +1,13 @@
+name: firebase_services
+description: Firebase service adapters
+version: 0.0.1
+publish_to: none
+environment:
+  sdk: ^3.4.0
+dependencies:
+  flutter:
+    sdk: flutter
+  cloud_firestore: ^5.4.2
+  firebase_auth: ^5.3.0
+  firebase_messaging: ^15.1.2
+  firebase_storage: ^12.3.1
